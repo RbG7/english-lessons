@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emoji My Day</title>
+  <style>
+    :root {
+      --bg1: #fef6e7;
+      --bg2: #eef8ff;
+      --card: rgba(255,255,255,0.9);
+      --text: #2f3550;
+      --muted: #68708c;
+      --blue: #7ec8ff;
+      --yellow: #ffd86b;
+      --coral: #ff8e85;
+      --pink: #ffb6d9;
+      --green: #98e59d;
+      --purple: #b8abff;
+      --shadow: 0 10px 28px rgba(73, 90, 140, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --slot-size: 78px;
+      --max-width: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 216, 107, 0.25), transparent 28%),
+        radial-gradient(circle at top right, rgba(255, 182, 217, 0.22), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(126, 200, 255, 0.18), transparent 22%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+
+    body { padding: 18px; }
+
+    .app {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid rgba(255,255,255,0.7);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 22px 24px;
+      display: grid;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "✨ 🌈 ⭐";
+      position: absolute;
+      right: 18px;
+      top: 14px;
+      font-size: 22px;
+      opacity: 0.65;
+      letter-spacing: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .builder-card, .panel {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .builder-wrap {
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(252, 252, 255, 0.88));
+      border: 3px dashed rgba(126, 200, 255, 0.5);
+      border-radius: 24px;
+      padding: 18px;
+      min-height: 145px;
+      display: grid;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .emoji-line {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 84px;
+    }
+
+    .slot {
+      min-height: var(--slot-size);
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      border-radius: 20px;
+      border: 2px dashed rgba(184, 171, 255, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      box-shadow: inset 0 -3px 0 rgba(255,255,255,0.85);
+      overflow: hidden;
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: rgba(255, 182, 217, 0.65);
+      animation: popIn 0.28s ease;
+      box-shadow: 0 8px 18px rgba(184, 171, 255, 0.15);
+    }
+
+    .slot span {
+      display: inline-block;
+      transform-origin: center;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.78); }
+      65% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .helper-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
+    }
+
+    .helper-box, .prompt-box {
+      padding: 16px 18px;
+      border-radius: 20px;
+      min-height: 88px;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .helper-box {
+      background: linear-gradient(180deg, rgba(126, 200, 255, 0.16), rgba(126, 200, 255, 0.08));
+      border: 2px solid rgba(126, 200, 255, 0.22);
+    }
+
+    .prompt-box {
+      background: linear-gradient(180deg, rgba(152, 229, 157, 0.18), rgba(152, 229, 157, 0.08));
+      border: 2px solid rgba(152, 229, 157, 0.22);
+    }
+
+    .label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .big-text {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 8px 18px rgba(73, 90, 140, 0.1);
+    }
+
+    .btn:hover, .emoji-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .btn:active, .emoji-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-clear { background: linear-gradient(180deg, #ffc0bb, #ff9b90); }
+    .btn-undo { background: linear-gradient(180deg, #c4b8ff, #a89af9); }
+    .btn-random { background: linear-gradient(180deg, #bdf0a9, #98e59d); }
+
+    .status {
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 216, 107, 0.24), rgba(255, 216, 107, 0.12));
+      color: #675100;
+      font-weight: 800;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    .panel-note {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+      gap: 12px;
+    }
+
+    .emoji-btn {
+      border: 0;
+      background: linear-gradient(180deg, #ffffff, #fff8ff);
+      border-radius: 22px;
+      min-height: 102px;
+      padding: 10px 8px;
+      display: grid;
+      gap: 8px;
+      align-content: center;
+      justify-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(73, 90, 140, 0.08);
+      transition: transform 0.16s ease, box-shadow 0.18s ease, background 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emoji-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(126, 200, 255, 0.08), rgba(255, 182, 217, 0.08));
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .emoji-btn:hover::before { opacity: 1; }
+
+    .emoji-char {
+      font-size: 2.3rem;
+      line-height: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .emoji-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tooltip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      transform: translate(14px, 14px);
+      background: rgba(47, 53, 80, 0.95);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.25;
+      box-shadow: 0 10px 24px rgba(47, 53, 80, 0.22);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 999;
+      max-width: 250px;
+    }
+
+    .tooltip.show { opacity: 1; }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      padding-bottom: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .helper-row { grid-template-columns: 1fr; }
+      .emoji-line { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      .hero, .builder-card, .panel { padding: 16px; }
+      .emoji-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .emoji-line { gap: 8px; }
+      .slot {
+        min-height: 68px;
+        border-radius: 16px;
+        font-size: 1.8rem;
+      }
+      .btn { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero card">
+      <div>
+        <h1>Emoji My Day</h1>
+        <p class="subtitle">Tap the emojis. Build your day. Then speak about yesterday.</p>
+      </div>
+    </section>
+
+    <section class="builder-card card">
+      <h2 class="section-title">Build your emoji story</h2>
+      <div class="builder-wrap">
+        <div class="emoji-line" id="emojiLine" aria-live="polite"></div>
+        <div class="status" id="statusMessage">Choose emojis to make your yesterday story.</div>
+      </div>
+
+      <div class="helper-row">
+        <div class="helper-box">
+          <div class="label">Last emoji phrase</div>
+          <div class="big-text" id="phraseBox">Tap an emoji to see a speaking phrase.</div>
+        </div>
+        <div class="prompt-box">
+          <div class="label">Speaking prompt</div>
+          <div class="big-text" id="promptBox">Talk about yesterday. Yesterday, I... Then I... After that, I...</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-clear" id="clearBtn" type="button">Clear</button>
+        <button class="btn btn-undo" id="undoBtn" type="button">Undo</button>
+        <button class="btn btn-random" id="randomBtn" type="button">Random Day</button>
+      </div>
+    </section>
+
+    <section class="panel card">
+      <div class="panel-header">
+        <h2 class="section-title">Choose an emoji</h2>
+        <div class="panel-note">Hover to see a phrase • 48 emojis</div>
+      </div>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </section>
+
+    <div class="footer-note">Classroom warm-up for speaking practice • Great for kids, teens, tablets, and smart boards</div>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const MAX_EMOJIS = 10;
+    let story = [];
+
+    const emojiData = [
+      { emoji: '🌅', label: 'wake up', phrase: 'I woke up early.' },
+      { emoji: '⏰', label: 'alarm clock', phrase: 'My alarm clock rang.' },
+      { emoji: '🛏️', label: 'get out of bed', phrase: 'I got out of bed.' },
+      { emoji: '🪥', label: 'brush teeth', phrase: 'I brushed my teeth.' },
+      { emoji: '🚿', label: 'take a shower', phrase: 'I took a shower.' },
+      { emoji: '👕', label: 'get dressed', phrase: 'I got dressed.' },
+      { emoji: '🍳', label: 'breakfast', phrase: 'I ate breakfast.' },
+      { emoji: '🥪', label: 'snack', phrase: 'I had a snack.' },
+      { emoji: '🍔', label: 'lunch', phrase: 'I ate lunch.' },
+      { emoji: '🍝', label: 'dinner', phrase: 'I ate dinner.' },
+      { emoji: '☕', label: 'drink tea or coffee', phrase: 'I drank tea or coffee.' },
+      { emoji: '🏫', label: 'school', phrase: 'I went to school.' },
+      { emoji: '🚌', label: 'bus', phrase: 'I went by bus.' },
+      { emoji: '🚗', label: 'car ride', phrase: 'I went by car.' },
+      { emoji: '📚', label: 'study', phrase: 'I studied.' },
+      { emoji: '✍️', label: 'write', phrase: 'I wrote in class.' },
+      { emoji: '💻', label: 'computer', phrase: 'I used a computer.' },
+      { emoji: '📖', label: 'read', phrase: 'I read a book.' },
+      { emoji: '🧮', label: 'maths', phrase: 'I did maths.' },
+      { emoji: '🎨', label: 'art', phrase: 'I did art.' },
+      { emoji: '🎵', label: 'music', phrase: 'I listened to music.' },
+      { emoji: '🎮', label: 'video games', phrase: 'I played video games.' },
+      { emoji: '⚽', label: 'football', phrase: 'I played football.' },
+      { emoji: '🏀', label: 'basketball', phrase: 'I played basketball.' },
+      { emoji: '🚴', label: 'bike ride', phrase: 'I rode a bike.' },
+      { emoji: '🏊', label: 'swimming', phrase: 'I went swimming.' },
+      { emoji: '🕺', label: 'dance', phrase: 'I danced.' },
+      { emoji: '🎬', label: 'movie', phrase: 'I watched a movie.' },
+      { emoji: '📺', label: 'TV', phrase: 'I watched TV.' },
+      { emoji: '📱', label: 'phone', phrase: 'I used my phone.' },
+      { emoji: '🛍️', label: 'shopping center', phrase: 'I went to a shopping center.' },
+      { emoji: '🛒', label: 'shop', phrase: 'I went shopping.' },
+      { emoji: '🍦', label: 'ice cream', phrase: 'I ate ice cream.' },
+      { emoji: '🍕', label: 'pizza', phrase: 'I ate pizza.' },
+      { emoji: '🏠', label: 'home', phrase: 'I stayed at home.' },
+      { emoji: '🌳', label: 'park', phrase: 'I went to the park.' },
+      { emoji: '🚶', label: 'walk', phrase: 'I went for a walk.' },
+      { emoji: '🐶', label: 'pet', phrase: 'I played with my pet.' },
+      { emoji: '👨‍👩‍👧', label: 'family', phrase: 'I spent time with my family.' },
+      { emoji: '🧑‍🤝‍🧑', label: 'friends', phrase: 'I met my friends.' },
+      { emoji: '🎂', label: 'birthday', phrase: 'I went to a birthday party.' },
+      { emoji: '😄', label: 'happy', phrase: 'I felt happy.' },
+      { emoji: '🥱', label: 'tired', phrase: 'I felt tired.' },
+      { emoji: '😢', label: 'sad', phrase: 'I felt sad.' },
+      { emoji: '🤩', label: 'excited', phrase: 'I felt excited.' },
+      { emoji: '☀️', label: 'sunny', phrase: 'Yesterday it was sunny.' },
+      { emoji: '🌧️', label: 'rainy', phrase: 'Yesterday it was rainy.' },
+      { emoji: '😴', label: 'sleep', phrase: 'I went to bed.' }
+    ];
+
+    const emojiLine = document.getElementById('emojiLine');
+    const phraseBox = document.getElementById('phraseBox');
+    const promptBox = document.getElementById('promptBox');
+    const statusMessage = document.getElementById('statusMessage');
+    const emojiGrid = document.getElementById('emojiGrid');
+    const clearBtn = document.getElementById('clearBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const tooltip = document.getElementById('tooltip');
+
+    function createSlots() {
+      emojiLine.innerHTML = '';
+      for (let i = 0; i < MAX_EMOJIS; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        if (story[i]) {
+          slot.classList.add('filled');
+          slot.innerHTML = `<span>${story[i].emoji}</span>`;
+        } else {
+          slot.innerHTML = '<span style="opacity:.22">✨</span>';
+        }
+        emojiLine.appendChild(slot);
+      }
+    }
+
+    function updatePrompt() {
+      promptBox.textContent = story.length === 0
+        ? 'Talk about yesterday. Yesterday, I... Then I... After that, I...'
+        : 'Tell your story: Yesterday, I... then I... after that I...';
+    }
+
+    function updateStatus() {
+      if (story.length === 0) {
+        statusMessage.textContent = 'Choose emojis to make your yesterday story.';
+      } else if (story.length >= MAX_EMOJIS) {
+        statusMessage.textContent = 'Great! Now tell your story!';
+      } else {
+        statusMessage.textContent = `You chose ${story.length} emoji${story.length === 1 ? '' : 's'}. Keep going!`;
+      }
+    }
+
+    function render() {
+      createSlots();
+      updatePrompt();
+      updateStatus();
+    }
+
+    function addEmoji(item) {
+      if (story.length >= MAX_EMOJIS) {
+        statusMessage.textContent = 'Great! Now tell your story!';
+        return;
+      }
+      story.push(item);
+      phraseBox.textContent = item.phrase;
+      render();
+    }
+
+    function clearStory() {
+      story = [];
+      phraseBox.textContent = 'Tap an emoji to see a speaking phrase.';
+      render();
+    }
+
+    function undoStory() {
+      story.pop();
+      phraseBox.textContent = story.length > 0 ? story[story.length - 1].phrase : 'Tap an emoji to see a speaking phrase.';
+      render();
+    }
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randomDay() {
+      const count = 4 + Math.floor(Math.random() * 3);
+      const pool = shuffle(emojiData).filter(item => !['happy', 'tired', 'sad', 'excited'].includes(item.label));
+      story = pool.slice(0, count);
+      phraseBox.textContent = 'Random day is ready. Tell the story!';
+      render();
+    }
+
+    function showTooltip(text, event) {
+      tooltip.textContent = text;
+      tooltip.classList.add('show');
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      tooltip.style.left = `${event.clientX}px`;
+      tooltip.style.top = `${event.clientY}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove('show');
+    }
+
+    function buildEmojiButtons() {
+      emojiGrid.innerHTML = '';
+      emojiData.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-btn';
+        btn.setAttribute('aria-label', item.label);
+        btn.innerHTML = `
+          <div class="emoji-char">${item.emoji}</div>
+          <div class="emoji-label">${item.label}</div>
+        `;
+        btn.addEventListener('click', () => addEmoji(item));
+        btn.addEventListener('mouseenter', (event) => showTooltip(item.phrase, event));
+        btn.addEventListener('mousemove', moveTooltip);
+        btn.addEventListener('mouseleave', hideTooltip);
+        emojiGrid.appendChild(btn);
+      });
+    }
+
+    clearBtn.addEventListener('click', clearStory);
+    undoBtn.addEventListener('click', undoStory);
+    randomBtn.addEventListener('click', randomDay);
+
+    buildEmojiButtons();
+    render();
+  </script>
+</body>
+</html>
